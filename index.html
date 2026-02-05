@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Studio Pro - 全能内容生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --warning-color: #f39c12;
+            --info-color: #3498db;
+            --bg-dark: #0f0f1a;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #606060;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        /* ==================== 顶部导航 ==================== */
+        .top-nav {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 5px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px;
+            border-radius: 12px;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-tab.active {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .nav-tab .tab-icon {
+            font-size: 1.1rem;
+        }
+
+        /* ==================== 主容器 ==================== */
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+
+        .workspace {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .workspace.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==================== 通用卡片样式 ==================== */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title .icon {
+            font-size: 1.2rem;
+        }
+
+        /* ==================== 表单元素 ==================== */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23ffffff'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+        }
+
+        .form-select option {
+            background: #1a1a2e;
+            color: white;
+        }
+
+        /* ==================== 输入框带按钮 ==================== */
+        .input-with-btn {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-with-btn .form-input {
+            flex: 1;
+        }
+
+        .input-btn {
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .input-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+        }
+
+        .input-btn.saved {
+            background: rgba(46, 204, 113, 0.2);
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+
+        /* ==================== 模式切换标签 ==================== */
+        .mode-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .mode-tab {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .mode-tab:hover {
+            border-color: rgba(102, 126, 234, 0.5);
+            color: var(--text-primary);
+        }
+
+        .mode-tab.active {
+            background: var(--primary-gradient);
+            border-color: transparent;
+            color: white;
+        }
+
+        /* ==================== 数量选择器 ==================== */
+        .count-selector {
+            display: flex;
+            gap: 8px;
+        }
+
+        .count-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .count-btn:hover {
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .count-btn.active {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            border-color: transparent;
+            color: white;
+        }
+
+        /* ==================== 选项网格 ==================== */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        /* ==================== 上传区域 ==================== */
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .upload-zone:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .upload-zone.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.2);
+            transform: scale(1.01);
+        }
+
+        .upload-icon {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .upload-hint {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+
+        /* ==================== 图片预览 ==================== */
+        .image-previews {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .preview-item {
+            position: relative;
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--border-color);
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-item .remove-btn {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 20px;
+            height: 20px;
+            background: var(--error-color);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .preview-item:hover .remove-btn {
+            opacity: 1;
+        }
+
+        /* ==================== 按钮样式 ==================== */
+        .btn {
+            padding: 13px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .btn-stop.show {
+            display: flex;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 0.8rem;
+        }
+
+        /* ==================== 两栏布局 ==================== */
+        .two-column {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 1100px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ==================== 输出区域 ==================== */
+        .output-area {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 350px;
+        }
+
+        .output-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 300px;
+            color: var(--text-muted);
+        }
+
+        .output-placeholder .placeholder-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+        }
+
+        /* ==================== 结果网格 ==================== */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .result-item {
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .result-item.loading {
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-item.error {
+            border-color: rgba(231, 76, 60, 0.5);
+            background: rgba(231, 76, 60, 0.1);
+        }
+
+        .result-index {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            z-index: 10;
+        }
+
+        .result-image,
+        .result-video {
+            width: 100%;
+            display: block;
+            border-radius: 12px;
+        }
+
+        .result-actions {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .action-btn {
+            padding: 7px 11px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #667eea;
+        }
+
+        .result-error {
+            color: #ff6b6b;
+            padding: 25px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        /* ==================== 结果摘要 ==================== */
+        .result-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+
+        .summary-stats {
+            display: flex;
+            gap: 25px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .summary-item.success .summary-value {
+            color: var(--success-color);
+        }
+
+        .summary-item.failed .summary-value {
+            color: var(--error-color);
+        }
+
+        .summary-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* ==================== 状态栏 ==================== */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* ==================== 进度条 ==================== */
+        .progress-container {
+            margin: 18px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-gradient);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 8px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* ==================== 状态徽章 ==================== */
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: rgba(243, 156, 18, 0.2);
+            color: var(--warning-color);
+        }
+
+        .status-processing {
+            background: rgba(52, 152, 219, 0.2);
+            color: var(--info-color);
+        }
+
+        .status-completed {
+            background: rgba(46, 204, 113, 0.2);
+            color: var(--success-color);
+        }
+
+        .status-failed {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--error-color);
+        }
+
+        /* ==================== 加载动画 ==================== */
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-left-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .spinner-small {
+            width: 18px;
+            height: 18px;
+            border-width: 2px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-overlay {
+            display: none;
+            text-align: center;
+            padding: 35px;
+        }
+
+        .loading-overlay.show {
+            display: block;
+        }
+
+        /* ==================== 视频状态卡片 ==================== */
+        .video-status-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 18px;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .task-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .task-info-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .task-info-item .label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+
+        .task-info-item .value {
+            font-size: 0.85rem;
+            word-break: break-all;
+        }
+
+        /* ==================== 历史记录 ==================== */
+        .history-section {
+            margin-top: 20px;
+        }
+
+        .history-list {
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .history-info {
+            flex: 1;
+            min-width: 0;
+            margin-right: 12px;
+        }
+
+        .history-id {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+            font-family: monospace;
+        }
+
+        .history-prompt {
+            font-size: 0.88rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .history-type {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+        }
+
+        .history-type.video {
+            background: rgba(240, 147, 251, 0.2);
+            color: #f093fb;
+        }
+
+        .history-type.image {
+            background: rgba(46, 204, 113, 0.2);
+            color: var(--success-color);
+        }
+
+        .history-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+
+        .history-status.completed {
+            background: var(--success-color);
+        }
+
+        .history-status.failed {
+            background: var(--error-color);
+        }
+
+        .history-status.pending {
+            background: var(--warning-color);
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+        }
+
+        .history-empty .empty-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* ==================== 可折叠区域 ==================== */
+        .collapsible-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px 0;
+            color: var(--text-secondary);
+            transition: color 0.3s;
+        }
+
+        .collapsible-header:hover {
+            color: var(--text-primary);
+        }
+
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .collapsible-content.open {
+            max-height: 500px;
+        }
+
+        .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-icon.open {
+            transform: rotate(180deg);
+        }
+
+        /* ==================== 分割线 ==================== */
+        .divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 18px 0;
+        }
+
+        /* ==================== 信息徽章 ==================== */
+        .info-badge {
+            display: inline-block;
+            padding: 2px 7px;
+            background: rgba(52, 152, 219, 0.2);
+            border-radius: 4px;
+            font-size: 0.68rem;
+            color: var(--info-color);
+            margin-left: 6px;
+        }
+
+        /* ==================== Toast 通知 ==================== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 12px 24px;
+            background: rgba(0, 0, 0, 0.9);
+            border-radius: 12px;
+            color: white;
+            font-size: 0.9rem;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+            opacity: 0;
+            max-width: 90%;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: var(--success-color);
+            background: rgba(46, 204, 113, 0.15);
+        }
+
+        .toast.error {
+            border-color: var(--error-color);
+            background: rgba(231, 76, 60, 0.15);
+        }
+
+        .toast.info {
+            border-color: var(--info-color);
+            background: rgba(52, 152, 219, 0.15);
+        }
+
+        /* ==================== 错误消息 ==================== */
+        .error-message {
+            background: rgba(231, 76, 60, 0.15);
+            border: 1px solid var(--error-color);
+            border-radius: 10px;
+            padding: 14px;
+            color: #ff6b6b;
+            margin-top: 14px;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* ==================== API 状态 ==================== */
+        .api-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 0.82rem;
+        }
+
+        .api-status.saved {
+            color: var(--success-color);
+        }
+
+        .api-status.not-saved {
+            color: var(--text-muted);
+        }
+
+        /* ==================== 视频容器 ==================== */
+        .video-container {
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+            margin-top: 14px;
+        }
+
+        .video-container video {
+            width: 100%;
+            display: block;
+        }
+
+        /* ==================== 响应式调整 ==================== */
+        @media (max-width: 768px) {
+            .top-nav {
+                flex-direction: column;
+                gap: 12px;
+                padding: 12px 15px;
+            }
+
+            .nav-tabs {
+                width: 100%;
+                overflow-x: auto;
+                justify-content: flex-start;
+            }
+
+            .nav-tab {
+                padding: 8px 14px;
+                font-size: 0.82rem;
+            }
+
+            .main-container {
+                padding: 15px;
+            }
+
+            .mode-tabs {
+                flex-direction: column;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .count-selector {
+                flex-wrap: wrap;
+            }
+
+            .count-btn {
+                min-width: calc(50% - 4px);
+            }
+
+            .task-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-summary {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .summary-stats {
+                width: 100%;
+                justify-content: space-around;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ==================== 滚动条美化 ==================== */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ==================== 文本输出样式 ==================== */
+        .output-text {
+            color: #d0d0d0;
+            line-height: 1.6;
+            margin-bottom: 18px;
+            white-space: pre-wrap;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <nav class="top-nav">
+        <div class="logo">
+            <span>🚀</span>
+            AI Studio Pro
+        </div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchWorkspace('image')">
+                <span class="tab-icon">🖼️</span>
+                <span>图像生成</span>
+            </button>
+            <button class="nav-tab" onclick="switchWorkspace('video')">
+                <span class="tab-icon">🎬</span>
+                <span>视频生成</span>
+            </button>
+            <button class="nav-tab" onclick="switchWorkspace('history')">
+                <span class="tab-icon">📋</span>
+                <span>历史记录</span>
+            </button>
+            <button class="nav-tab" onclick="switchWorkspace('settings')">
+                <span class="tab-icon">⚙️</span>
+                <span>设置</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- ==================== 图像生成工作区 ==================== -->
+        <div class="workspace active" id="workspace-image">
+            <div class="two-column">
+                <!-- 左侧配置面板 -->
+                <div class="config-panel">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <span class="icon">🎨</span>
+                                图像生成配置
+                            </h2>
+                        </div>
+
+                        <!-- 模型选择 -->
+                        <div class="form-group">
+                            <label class="form-label">模型选择</label>
+                            <select class="form-select" id="imageModel">
+                                <option value="gemini-2.0-flash-exp-image-generation">Gemini 2.0 Flash (推荐)</option>
+                                <option value="gemini-2.0-flash-preview-image-generation">Gemini 2.0 Flash Preview</option>
+                            </select>
+                        </div>
+
+                        <!-- 输入模式 -->
+                        <div class="form-group">
+                            <label class="form-label">输入模式</label>
+                            <div class="mode-tabs">
+                                <button class="mode-tab active" onclick="switchImageMode('text', this)">📝 纯文本</button>
+                                <button class="mode-tab" onclick="switchImageMode('image', this)">🖼️ 图像编辑</button>
+                            </div>
+                        </div>
+
+                        <!-- 纯文本输入 -->
+                        <div id="imageTextInput">
+                            <div class="form-group">
+                                <label class="form-label">提示词 (Prompt)</label>
+                                <textarea class="form-textarea" id="imagePrompt" placeholder="描述你想要生成的图像，例如：一只可爱的橘猫坐在窗台上，窗外是下雨的城市夜景，赛博朋克风格..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- 图像+文本输入 -->
+                        <div id="imageImageInput" style="display: none;">
+                            <div class="form-group">
+                                <label class="form-label">上传参考图像 <span class="info-badge">最多5张</span></label>
+                                <div class="upload-zone" id="imageUploadZone">
+                                    <div class="upload-icon">📤</div>
+                                    <p>点击或拖拽图片到此处</p>
+                                    <p class="upload-hint">支持 JPG, PNG, WebP, GIF</p>
+                                </div>
+                                <input type="file" id="imageFileInput" accept="image/*" multiple hidden>
+                                <div class="image-previews" id="imagePreviewsContainer"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">图像处理指令</label>
+                                <textarea class="form-textarea" id="imageEditPrompt" placeholder="描述你想对图像做的操作，例如：将这张图片转换为吉卜力动画风格..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- 生成数量 -->
+                        <div class="form-group">
+                            <label class="form-label">生成数量 <span class="info-badge">并行生成</span></label>
+                            <div class="count-selector">
+                                <button class="count-btn active" onclick="setImageCount(1, this)">1张</button>
+                                <button class="count-btn" onclick="setImageCount(2, this)">2张</button>
+                                <button class="count-btn" onclick="setImageCount(4, this)">4张</button>
+                                <button class="count-btn" onclick="setImageCount(6, this)">6张</button>
+                            </div>
+                        </div>
+
+                        <!-- 高级选项 -->
+                        <div class="collapsible-header" onclick="toggleImageAdvanced()">
+                            <label class="form-label" style="margin: 0; cursor: pointer;">高级选项</label>
+                            <span class="toggle-icon" id="imageAdvancedToggle">▼</span>
+                        </div>
+                        <div class="collapsible-content" id="imageAdvancedOptions">
+                            <div class="options-grid">
+                                <div class="form-group">
+                                    <label class="form-label">响应模式</label>
+                                    <select class="form-select" id="imageResponseMode">
+                                        <option value="image">仅图像</option>
+                                        <option value="text_image">文本+图像</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">安全设置</label>
+                                    <select class="form-select" id="imageSafety">
+                                        <option value="BLOCK_NONE">无限制</option>
+                                        <option value="BLOCK_ONLY_HIGH">仅阻止高风险</option>
+                                        <option value="BLOCK_MEDIUM_AND_ABOVE">阻止中等及以上</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <!-- 生成按钮 -->
+                        <button class="btn btn-primary" id="imageGenerateBtn" onclick="generateImages()">
+                            🎨 生成图像
+                        </button>
+                        <button class="btn btn-stop" id="imageStopBtn" onclick="stopImageGeneration()">
+                            ⏹️ 停止生成
+                        </button>
+
+                        <div class="status-bar">
+                            <span id="imageStatus">就绪</span>
+                            <span id="imageTokenInfo"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧输出面板 -->
+                <div class="output-panel">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <span class="icon">🖼️</span>
+                                生成结果
+                            </h2>
+                        </div>
+
+                        <div class="output-area" id="imageOutputArea">
+                            <div class="output-placeholder" id="imagePlaceholder">
+                                <span class="placeholder-icon">🎨</span>
+                                <p>生成的图像将显示在这里</p>
+                                <p style="font-size: 0.82rem; margin-top: 8px; color: var(--text-muted);">支持同时生成多张图像</p>
+                            </div>
+
+                            <div class="loading-overlay" id="imageLoading">
+                                <div class="spinner"></div>
+                                <p style="margin-top: 14px; color: var(--text-secondary);">正在生成中，请稍候...</p>
+                                <div class="progress-container">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="imageProgressFill"></div>
+                                    </div>
+                                    <p class="progress-text" id="imageProgressText">0 / 0 完成</p>
+                                </div>
+                            </div>
+
+                            <div id="imageResultContainer" style="display: none;">
+                                <div class="result-summary" id="imageResultSummary" style="display: none;">
+                                    <div class="summary-stats">
+                                        <div class="summary-item">
+                                            <div class="summary-value" id="imageTotalCount">0</div>
+                                            <div class="summary-label">总计</div>
+                                        </div>
+                                        <div class="summary-item success">
+                                            <div class="summary-value" id="imageSuccessCount">0</div>
+                                            <div class="summary-label">成功</div>
+                                        </div>
+                                        <div class="summary-item failed">
+                                            <div class="summary-value" id="imageFailedCount">0</div>
+                                            <div class="summary-label">失败</div>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-download" id="imageDownloadAllBtn" onclick="downloadAllImages()">
+                                        📦 下载全部
+                                    </button>
+                                </div>
+
+                                <div class="output-text" id="imageOutputText" style="display: none;"></div>
+                                <div class="results-grid" id="imageResultsGrid"></div>
+                            </div>
+
+                            <div class="error-message" id="imageError"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 视频生成工作区 ==================== -->
+        <div class="workspace" id="workspace-video">
+            <div class="two-column">
+                <!-- 左侧配置面板 -->
+                <div class="config-panel">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <span class="icon">🎬</span>
+                                Grok 视频配置
+                            </h2>
+                        </div>
+
+                        <!-- 模型选择 -->
+                        <div class="form-group">
+                            <label class="form-label">模型选择</label>
+                            <select class="form-select" id="videoModel">
+                                <option value="grok-2-video">Grok 2 Video (标准)</option>
+                                <option value="grok-2-video-mini">Grok 2 Video Mini (快速)</option>
+                            </select>
+                        </div>
+
+                        <!-- 输入模式 -->
+                        <div class="form-group">
+                            <label class="form-label">输入模式</label>
+                            <div class="mode-tabs">
+                                <button class="mode-tab active" onclick="switchVideoMode('text', this)">✏️ 文字生成</button>
+                                <button class="mode-tab" onclick="switchVideoMode('image', this)">🖼️ 图片生成</button>
+                            </div>
+                        </div>
+
+                        <!-- 文字模式 -->
+                        <div id="videoTextInput">
+                            <div class="form-group">
+                                <label class="form-label">提示词 (Prompt)</label>
+                                <textarea class="form-textarea" id="videoPrompt" placeholder="描述你想要生成的视频内容，例如：一只可爱的小猫在草地上追逐蝴蝶，阳光明媚"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- 图片模式 -->
+                        <div id="videoImageInput" style="display: none;">
+                            <div class="form-group">
+                                <label class="form-label">上传参考图片 <span class="info-badge">支持多张</span></label>
+                                <div class="upload-zone" id="videoUploadZone">
+                                    <div class="upload-icon">📤</div>
+                                    <p>点击或拖拽图片到此处</p>
+                                    <p class="upload-hint">支持 JPG, PNG, WebP</p>
+                                </div>
+                                <input type="file" id="videoFileInput" accept="image/*" multiple hidden>
+                                <div class="image-previews" id="videoPreviewsContainer"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">提示词 (描述视频效果)</label>
+                                <textarea class="form-textarea" id="videoImagePrompt" placeholder="描述你希望图片如何动起来，例如：让图中的人物微笑并转头"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- 视频选项 -->
+                        <div class="options-grid">
+                            <div class="form-group">
+                                <label class="form-label">画面比例</label>
+                                <select class="form-select" id="videoAspectRatio">
+                                    <option value="16:9">16:9 (横屏)</option>
+                                    <option value="9:16">9:16 (竖屏)</option>
+                                    <option value="1:1">1:1 (正方形)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">视频时长</label>
+                                <select class="form-select" id="videoDuration">
+                                    <option value="5">5 秒</option>
+                                    <option value="10" selected>10 秒</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <button class="btn btn-primary" id="videoGenerateBtn" onclick="generateVideo()">
+                            🚀 开始生成视频
+                        </button>
+
+                        <div class="status-bar">
+                            <span id="videoStatus">就绪</span>
+                            <span id="videoTaskId"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧输出面板 -->
+                <div class="output-panel">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                <span class="icon">📹</span>
+                                生成结果
+                            </h2>
+                        </div>
+
+                        <div class="output-area" id="videoOutputArea">
+                            <div class="output-placeholder" id="videoPlaceholder">
+                                <span class="placeholder-icon">🎬</span>
+                                <p>生成的视频将显示在这里</p>
+                            </div>
+
+                            <div class="video-status-card" id="videoStatusCard" style="display: none;">
+                                <div class="status-header">
+                                    <h3 style="font-size: 1rem;">生成状态</h3>
+                                    <span class="status-badge" id="videoStatusBadge">等待中</span>
+                                </div>
+                                <div class="progress-container">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="videoProgressFill"></div>
+                                    </div>
+                                    <p class="progress-text" id="videoProgressText">准备中...</p>
+                                </div>
+
+                                <div class="video-container" id="videoContainer" style="display: none;">
+                                    <video id="videoPlayer" controls></video>
+                                </div>
+                                <button class="btn btn-download" id="videoDownloadBtn" style="display: none; width: 100%; margin-top: 14px;" onclick="downloadVideo()">
+                                    ⬇️ 下载视频
+                                </button>
+
+                                <div class="task-info-grid">
+                                    <div class="task-info-item">
+                                        <div class="label">任务 ID</div>
+                                        <div class="value" id="videoTaskIdDisplay">-</div>
+                                    </div>
+                                    <div class="task-info-item">
+                                        <div class="label">创建时间</div>
+                                        <div class="value" id="videoTaskTime">-</div>
+                                    </div>
+                                    <div class="task-info-item">
+                                        <div class="label">提示词</div>
+                                        <div class="value" id="videoTaskPrompt">-</div>
+                                    </div>
+                                    <div class="task-info-item">
+                                        <div class="label">状态详情</div>
+                                        <div class="value" id="videoTaskDetail">-</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="error-message" id="videoError"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 历史记录工作区 ==================== -->
+        <div class="workspace" id="workspace-history">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="icon">📋</span>
+                        全部历史记录
+                    </h2>
+                    <div style="display: flex; gap: 10px;">
+                        <select class="form-select" id="historyFilter" style="width: auto; padding: 8px 30px 8px 12px;" onchange="filterHistory()">
+                            <option value="all">全部</option>
+                            <option value="image">图像</option>
+                            <option value="video">视频</option>
+                        </select>
+                        <button class="btn btn-secondary btn-sm" onclick="clearAllHistory()">
+                            🗑️ 清空全部
+                        </button>
+                    </div>
+                </div>
+
+                <div class="history-list" id="allHistoryList" style="max-height: 600px;">
+                    <div class="history-empty">
+                        <div class="empty-icon">📭</div>
+                        <p>暂无历史记录</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 设置工作区 ==================== -->
+        <div class="workspace" id="workspace-settings">
+            <div class="card" style="max-width: 600px;">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="icon">🔑</span>
+                        API 密钥设置
+                    </h2>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">API Key</label>
+                    <div class="input-with-btn">
+                        <input type="password" class="form-input" id="globalApiKey" placeholder="输入你的 API Key (sk-xxx...)">
+                        <button class="input-btn" onclick="toggleGlobalApiVisibility()" title="显示/隐藏">👁️</button>
+                        <button class="input-btn" id="saveApiBtn" onclick="saveGlobalApiKey()" title="保存">💾</button>
+                    </div>
+                    <div class="api-status" id="globalApiStatus">
+                        <span id="globalApiStatusIcon">○</span>
+                        <span id="globalApiStatusText">未保存</span>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" style="flex: 1;" onclick="loadGlobalApiKey()">
+                        📥 加载已保存
+                    </button>
+                    <button class="btn btn-secondary" style="flex: 1; background: rgba(231, 76, 60, 0.15); border-color: var(--error-color); color: var(--error-color);" onclick="clearGlobalApiKey()">
+                        🗑️ 清除保存
+                    </button>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="form-group">
+                    <label class="form-label">使用说明</label>
+                    <div style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.9;">
+                        <p>• API Key 将保存在浏览器本地存储中</p>
+                        <p>• 所有功能模块共享同一个 API Key</p>
+                        <p>• 清除浏览器数据会删除保存的 Key</p>
+                        <p>• 建议使用安全的网络环境</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="max-width: 600px;">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="icon">📊</span>
+                        功能说明
+                    </h2>
+                </div>
+
+                <div style="color: var(--text-secondary); font-size: 0.88rem; line-height: 2;">
+                    <p><strong>🖼️ 图像生成</strong> - 使用 Gemini 模型生成高质量图像，支持多张并行生成</p>
+                    <p><strong>🎬 视频生成</strong> - 使用 Grok 模型从文字或图片生成视频，支持图片上传</p>
+                    <p><strong>📋 历史记录</strong> - 查看所有生成任务的历史，支持重新查询视频状态</p>
+                </div>
+            </div>
+
+            <div class="card" style="max-width: 600px;">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="icon">💾</span>
+                        数据管理
+                    </h2>
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-secondary" onclick="exportHistory()">
+                        📤 导出历史
+                    </button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">
+                        📥 导入历史
+                    </button>
+                    <input type="file" id="importFile" accept=".json" hidden onchange="importHistory(event)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // =====================================================================
+        // 全局常量和状态
+        // =====================================================================
+        const STORAGE_KEY = 'ai_studio_api_key';
+        const HISTORY_KEY = 'ai_studio_history';
+
+        // 图像生成状态
+        const imageState = {
+            mode: 'text',
+            count: 1,
+            uploadedImages: [],
+            isGenerating: false,
+            abortControllers: [],
+            generatedImages: [],
+            completedCount: 0,
+            totalCount: 0
+        };
+
+        // 视频生成状态
+        const videoState = {
+            mode: 'text',
+            uploadedImages: [],
+            taskId: null,
+            pollingInterval: null,
+            videoUrl: null
+        };
+
+        // 状态映射
+        const statusMap = {
+            'pending': { text: '等待处理', class: 'status-pending', progress: 10 },
+            'processing': { text: '处理中', class: 'status-processing', progress: 50 },
+            'queued': { text: '排队中', class: 'status-pending', progress: 5 },
+            'generating': { text: '生成中', class: 'status-processing', progress: 60 },
+            'completed': { text: '已完成', class: 'status-completed', progress: 100 },
+            'failed': { text: '失败', class: 'status-failed', progress: 0 },
+            'error': { text: '错误', class: 'status-failed', progress: 0 }
+        };
+
+        // =====================================================================
+        // 初始化
+        // =====================================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            initGlobalApiKey();
+            initImageUpload();
+            initVideoUpload();
+            loadAllHistory();
+        });
+
+        function initGlobalApiKey() {
+            const savedKey = localStorage.getItem(STORAGE_KEY);
+            if (savedKey) {
+                document.getElementById('globalApiKey').value = savedKey;
+                updateGlobalApiStatus(true);
+            }
+        }
+
+        // =====================================================================
+        // 工作区切换
+        // =====================================================================
+        function switchWorkspace(workspace) {
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.closest('.nav-tab').classList.add('active');
+
+            document.querySelectorAll('.workspace').forEach(ws => ws.classList.remove('active'));
+            document.getElementById(`workspace-${workspace}`).classList.add('active');
+
+            if (workspace === 'history') {
+                loadAllHistory();
+            }
+        }
+
+        // =====================================================================
+        // API Key 管理
+        // =====================================================================
+        function getApiKey() {
+            const savedKey = localStorage.getItem(STORAGE_KEY);
+            const inputKey = document.getElementById('globalApiKey').value.trim();
+            return inputKey || savedKey || '';
+        }
+
+        function saveGlobalApiKey() {
+            const apiKey = document.getElementById('globalApiKey').value.trim();
+            if (!apiKey) {
+                showToast('请先输入 API Key', 'error');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEY, apiKey);
+            updateGlobalApiStatus(true);
+            document.getElementById('saveApiBtn').classList.add('saved');
+            showToast('✅ API Key 已保存', 'success');
+            setTimeout(() => {
+                document.getElementById('saveApiBtn').classList.remove('saved');
+            }, 2000);
+        }
+
+        function loadGlobalApiKey() {
+            const savedKey = localStorage.getItem(STORAGE_KEY);
+            if (savedKey) {
+                document.getElementById('globalApiKey').value = savedKey;
+                updateGlobalApiStatus(true);
+                showToast('📥 已加载保存的 API Key', 'info');
+            } else {
+                showToast('没有找到保存的 API Key', 'error');
+            }
+        }
+
+        function clearGlobalApiKey() {
+            if (confirm('确定要清除保存的 API Key 吗？')) {
+                localStorage.removeItem(STORAGE_KEY);
+                document.getElementById('globalApiKey').value = '';
+                updateGlobalApiStatus(false);
+                showToast('🗑️ 已清除保存的 API Key', 'info');
+            }
+        }
+
+        function toggleGlobalApiVisibility() {
+            const input = document.getElementById('globalApiKey');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function updateGlobalApiStatus(isSaved) {
+            const statusEl = document.getElementById('globalApiStatus');
+            const iconEl = document.getElementById('globalApiStatusIcon');
+            const textEl = document.getElementById('globalApiStatusText');
+
+            if (isSaved) {
+                statusEl.className = 'api-status saved';
+                iconEl.textContent = '●';
+                textEl.textContent = '已保存到本地';
+            } else {
+                statusEl.className = 'api-status not-saved';
+                iconEl.textContent = '○';
+                textEl.textContent = '未保存';
+            }
+        }
+
+        // =====================================================================
+        // 历史记录管理
+        // =====================================================================
+        function saveToHistory(item) {
+            let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            
+            // 检查是否已存在（按ID去重）
+            const existingIndex = history.findIndex(h => h.id === item.id);
+            if (existingIndex !== -1) {
+                history[existingIndex] = { ...history[existingIndex], ...item };
+            } else {
+                history.unshift(item);
+            }
+            
+            // 限制数量
+            history = history.slice(0, 100);
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+        }
+
+        function updateHistoryStatus(id, status, extra = {}) {
+            let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            const index = history.findIndex(h => h.id === id);
+            if (index !== -1) {
+                history[index] = { ...history[index], status, ...extra };
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            }
+        }
+
+        function loadAllHistory() {
+            const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            const filter = document.getElementById('historyFilter')?.value || 'all';
+            const container = document.getElementById('allHistoryList');
+
+            const filtered = filter === 'all' ? history : history.filter(h => h.type === filter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="history-empty">
+                        <div class="empty-icon">📭</div>
+                        <p>暂无${filter === 'all' ? '' : (filter === 'image' ? '图像' : '视频')}历史记录</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => `
+                <div class="history-item" onclick="handleHistoryClick('${item.id}', '${item.type}')">
+                    <div class="history-info">
+                        <div class="history-id">${item.id}</div>
+                        <div class="history-prompt">${escapeHtml(item.prompt || '无提示词')}</div>
+                    </div>
+                    <div class="history-meta">
+                        <span class="history-type ${item.type}">${item.type === 'image' ? '图像' : '视频'}</span>
+                        <span class="history-status ${item.status || 'pending'}"></span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterHistory() {
+            loadAllHistory();
+        }
+
+        function handleHistoryClick(id, type) {
+            if (type === 'video') {
+                reQueryVideoTask(id);
+            } else {
+                showToast('图像任务无法重新查询', 'info');
+            }
+        }
+
+        function clearAllHistory() {
+            if (confirm('确定要清空所有历史记录吗？此操作不可恢复。')) {
+                localStorage.removeItem(HISTORY_KEY);
+                loadAllHistory();
+                showToast('🗑️ 历史记录已清空', 'success');
+            }
+        }
+
+        function exportHistory() {
+            const history = localStorage.getItem(HISTORY_KEY) || '[]';
+            const blob = new Blob([history], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ai_studio_history_${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('📤 历史记录已导出', 'success');
+        }
+
+        function importHistory(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+                        // 合并去重
+                        const ids = new Set(history.map(h => h.id));
+                        imported.forEach(item => {
+                            if (!ids.has(item.id)) {
+                                history.push(item);
+                            }
+                        });
+                        history.sort((a, b) => new Date(b.time) - new Date(a.time));
+                        localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 100)));
+                        loadAllHistory();
+                        showToast(`📥 已导入 ${imported.length} 条记录`, 'success');
+                    }
+                } catch (err) {
+                    showToast('导入失败：文件格式错误', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // =====================================================================
+        // 图像生成功能
+        // =====================================================================
+        function initImageUpload() {
+            const uploadZone = document.getElementById('imageUploadZone');
+            const fileInput = document.getElementById('imageFileInput');
+
+            uploadZone.addEventListener('click', () => fileInput.click());
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('dragover');
+            });
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                handleImageFiles(e.dataTransfer.files, 'image');
+            });
+            fileInput.addEventListener('change', (e) => {
+                handleImageFiles(e.target.files, 'image');
+            });
+        }
+
+        function handleImageFiles(files, target) {
+            const state = target === 'image' ? imageState : videoState;
+            const maxImages = 5;
+
+            for (let file of files) {
+                if (state.uploadedImages.length >= maxImages) {
+                    showToast(`最多只能上传 ${maxImages} 张图片`, 'error');
+                    break;
+                }
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        state.uploadedImages.push({
+                            data: e.target.result,
+                            mimeType: file.type,
+                            name: file.name
+                        });
+                        updatePreviews(target);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        function updatePreviews(target) {
+            const state = target === 'image' ? imageState : videoState;
+            const containerId = target === 'image' ? 'imagePreviewsContainer' : 'videoPreviewsContainer';
+            const container = document.getElementById(containerId);
+
+            container.innerHTML = state.uploadedImages.map((img, index) => `
+                <div class="preview-item">
+                    <img src="${img.data}" alt="Preview ${index + 1}">
+                    <button class="remove-btn" onclick="removePreview('${target}', ${index})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function removePreview(target, index) {
+            const state = target === 'image' ? imageState : videoState;
+            state.uploadedImages.splice(index, 1);
+            updatePreviews(target);
+        }
+
+        function switchImageMode(mode, btn) {
+            imageState.mode = mode;
+            document.querySelectorAll('#workspace-image .mode-tab').forEach(tab => tab.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.getElementById('imageTextInput').style.display = mode === 'text' ? 'block' : 'none';
+            document.getElementById('imageImageInput').style.display = mode === 'image' ? 'block' : 'none';
+        }
+
+        function setImageCount(count, btn) {
+            imageState.count = count;
+            document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function toggleImageAdvanced() {
+            const content = document.getElementById('imageAdvancedOptions');
+            const icon = document.getElementById('imageAdvancedToggle');
+            content.classList.toggle('open');
+            icon.classList.toggle('open');
+        }
+
+        async function generateImages() {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                showError('image', '请先在设置中配置 API Key');
+                return;
+            }
+
+            const model = document.getElementById('imageModel').value;
+            const responseMode = document.getElementById('imageResponseMode').value;
+            const safety = document.getElementById('imageSafety').value;
+
+            let prompt = '';
+            let parts = [];
+
+            if (imageState.mode === 'text') {
+                prompt = document.getElementById('imagePrompt').value.trim();
+                if (!prompt) {
+                    showError('image', '请输入提示词');
+                    return;
+                }
+                parts.push({ text: prompt });
+            } else {
+                prompt = document.getElementById('imageEditPrompt').value.trim();
+                if (!prompt && imageState.uploadedImages.length === 0) {
+                    showError('image', '请上传图像或输入提示词');
+                    return;
+                }
+
+                imageState.uploadedImages.forEach(img => {
+                    const base64Data = img.data.split(',')[1];
+                    parts.push({
+                        inlineData: {
+                            mimeType: img.mimeType,
+                            data: base64Data
+                        }
+                    });
+                });
+
+                if (prompt) {
+                    parts.push({ text: prompt });
+                }
+            }
+
+            // 开始生成
+            imageState.isGenerating = true;
+            imageState.abortControllers = [];
+            imageState.generatedImages = [];
+            imageState.completedCount = 0;
+            imageState.totalCount = imageState.count;
+
+            // 更新UI
+            hideError('image');
+            document.getElementById('imagePlaceholder').style.display = 'none';
+            document.getElementById('imageLoading').classList.add('show');
+            document.getElementById('imageResultContainer').style.display = 'block';
+            document.getElementById('imageResultSummary').style.display = 'none';
+            document.getElementById('imageResultsGrid').innerHTML = '';
+            document.getElementById('imageStopBtn').classList.add('show');
+            document.getElementById('imageGenerateBtn').disabled = true;
+            document.getElementById('imageStatus').textContent = '正在生成...';
+            updateImageProgress(0, imageState.count);
+
+            // 创建占位符
+            const resultsGrid = document.getElementById('imageResultsGrid');
+            for (let i = 0; i < imageState.count; i++) {
+                resultsGrid.innerHTML += `
+                    <div class="result-item loading" id="imageResult${i}">
+                        <span class="result-index">#${i + 1}</span>
+                        <div class="spinner"></div>
+                    </div>
+                `;
+            }
+
+            // 保存到历史
+            const historyId = `img_${Date.now()}`;
+            saveToHistory({
+                id: historyId,
+                type: 'image',
+                prompt: prompt,
+                mode: imageState.mode,
+                count: imageState.count,
+                time: new Date().toISOString(),
+                status: 'processing'
+            });
+
+            // 并行生成
+            const promises = [];
+            for (let i = 0; i < imageState.count; i++) {
+                const controller = new AbortController();
+                imageState.abortControllers.push(controller);
+                promises.push(generateSingleImage(i, apiKey, model, parts, responseMode, safety, controller.signal));
+            }
+
+            const results = await Promise.allSettled(promises);
+
+            // 统计结果
+            let successCount = 0;
+            let failedCount = 0;
+
+            results.forEach((result) => {
+                if (result.status === 'fulfilled' && result.value.success) {
+                    successCount++;
+                } else {
+                    failedCount++;
+                }
+            });
+
+            // 更新历史状态
+            updateHistoryStatus(historyId, successCount > 0 ? 'completed' : 'failed', {
+                successCount,
+                failedCount
+            });
+
+            // 更新统计
+            if (imageState.count > 1) {
+                document.getElementById('imageResultSummary').style.display = 'flex';
+                document.getElementById('imageTotalCount').textContent = imageState.count;
+                document.getElementById('imageSuccessCount').textContent = successCount;
+                document.getElementById('imageFailedCount').textContent = failedCount;
+                document.getElementById('imageDownloadAllBtn').style.display = successCount > 0 ? 'block' : 'none';
+            }
+
+            // 完成
+            imageState.isGenerating = false;
+            document.getElementById('imageLoading').classList.remove('show');
+            document.getElementById('imageStopBtn').classList.remove('show');
+            document.getElementById('imageGenerateBtn').disabled = false;
+            document.getElementById('imageStatus').textContent = `完成: ${successCount}/${imageState.count} 成功`;
+
+            if (successCount > 0) {
+                showToast(`🎨 成功生成 ${successCount} 张图像`, 'success');
+            }
+        }
+
+        async function generateSingleImage(index, apiKey, model, parts, responseMode, safety, signal) {
+            const container = document.getElementById(`imageResult${index}`);
+
+            try {
+                const requestBody = {
+                    contents: [{ parts: parts }],
+                    generationConfig: {
+                        responseModalities: responseMode === 'image' ? ['IMAGE'] : ['TEXT', 'IMAGE']
+                    },
+                    safetySettings: [
+                        { category: 'HARM_CATEGORY_HARASSMENT', threshold: safety },
+                        { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: safety },
+                        { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: safety },
+                        { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: safety }
+                    ]
+                };
+
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody),
+                    signal: signal
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error?.message || `请求失败: ${response.status}`);
+                }
+
+                const result = await response.json();
+                const parsedResult = parseImageResult(result);
+
+                container.classList.remove('loading');
+
+                if (parsedResult.imageUrl) {
+                    container.innerHTML = `
+                        <span class="result-index">#${index + 1}</span>
+                        ${parsedResult.text ? `<div class="output-text" style="padding: 10px; font-size: 0.82rem; margin: 0;">${escapeHtml(parsedResult.text)}</div>` : ''}
+                        <img src="${parsedResult.imageUrl}" class="result-image" alt="Generated ${index + 1}">
+                        <div class="result-actions">
+                            <button class="action-btn" onclick="downloadSingleImage(${index})">💾</button>
+                            <button class="action-btn" onclick="openInNewTab('${parsedResult.imageUrl}')">🔍</button>
+                        </div>
+                    `;
+                    imageState.generatedImages.push({ index, url: parsedResult.imageUrl });
+                } else {
+                    container.innerHTML = `
+                        <span class="result-index">#${index + 1}</span>
+                        ${parsedResult.text ? `<div class="output-text" style="padding: 10px; font-size: 0.82rem; margin: 0;">${escapeHtml(parsedResult.text)}</div>` : ''}
+                        <div class="result-error">未生成图像</div>
+                    `;
+                }
+
+                imageState.completedCount++;
+                updateImageProgress(imageState.completedCount, imageState.totalCount);
+
+                return { success: !!parsedResult.imageUrl };
+
+            } catch (error) {
+                container.classList.remove('loading');
+                container.classList.add('error');
+                container.innerHTML = `
+                    <span class="result-index">#${index + 1}</span>
+                    <div class="result-error">${error.name === 'AbortError' ? '⏹️ 已取消' : '❌ ' + error.message}</div>
+                `;
+
+                imageState.completedCount++;
+                updateImageProgress(imageState.completedCount, imageState.totalCount);
+
+                return { success: false };
+            }
+        }
+
+        function parseImageResult(result) {
+            let text = '';
+            let imageUrl = '';
+
+            try {
+                if (result.candidates && result.candidates[0]?.content?.parts) {
+                    const parts = result.candidates[0].content.parts;
+                    parts.forEach(part => {
+                        if (part.text) text += part.text;
+                        if (part.inlineData) {
+                            const mimeType = part.inlineData.mimeType || 'image/png';
+                            imageUrl = `data:${mimeType};base64,${part.inlineData.data}`;
+                        }
+                    });
+                }
+            } catch (e) {
+                console.error('解析结果失败:', e);
+            }
+
+            return { text, imageUrl };
+        }
+
+        function updateImageProgress(completed, total) {
+            const percent = total > 0 ? (completed / total) * 100 : 0;
+            document.getElementById('imageProgressFill').style.width = `${percent}%`;
+            document.getElementById('imageProgressText').textContent = `${completed} / ${total} 完成`;
+        }
+
+        function stopImageGeneration() {
+            if (imageState.isGenerating) {
+                imageState.abortControllers.forEach(c => c.abort());
+                imageState.isGenerating = false;
+                showToast('⏹️ 已停止生成', 'info');
+            }
+        }
+
+        function downloadSingleImage(index) {
+            const img = imageState.generatedImages.find(i => i.index === index);
+            if (img) {
+                downloadImageFile(img.url, `ai_studio_${Date.now()}_${index + 1}.png`);
+            }
+        }
+
+        function downloadAllImages() {
+            if (imageState.generatedImages.length === 0) {
+                showToast('没有可下载的图片', 'error');
+                return;
+            }
+            imageState.generatedImages.forEach((img, i) => {
+                setTimeout(() => {
+                    downloadImageFile(img.url, `ai_studio_batch_${Date.now()}_${img.index + 1}.png`);
+                }, i * 300);
+            });
+            showToast(`📦 开始下载 ${imageState.generatedImages.length} 张图片`, 'success');
+        }
+
+        // =====================================================================
+        // 视频生成功能
+        // =====================================================================
+        function initVideoUpload() {
+            const uploadZone = document.getElementById('videoUploadZone');
+            const fileInput = document.getElementById('videoFileInput');
+
+            uploadZone.addEventListener('click', () => fileInput.click());
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('dragover');
+            });
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                handleImageFiles(e.dataTransfer.files, 'video');
+            });
+            fileInput.addEventListener('change', (e) => {
+                handleImageFiles(e.target.files, 'video');
+            });
+        }
+
+        function switchVideoMode(mode, btn) {
+            videoState.mode = mode;
+            document.querySelectorAll('#workspace-video .mode-tab').forEach(tab => tab.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.getElementById('videoTextInput').style.display = mode === 'text' ? 'block' : 'none';
+            document.getElementById('videoImageInput').style.display = mode === 'image' ? 'block' : 'none';
+        }
+
+        async function generateVideo() {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                showError('video', '请先在设置中配置 API Key');
+                return;
+            }
+
+            let prompt = '';
+            let imageDataArray = [];
+
+            if (videoState.mode === 'text') {
+                prompt = document.getElementById('videoPrompt').value.trim();
+                if (!prompt) {
+                    showError('video', '请输入提示词');
+                    return;
+                }
+            } else {
+                prompt = document.getElementById('videoImagePrompt').value.trim();
+                if (videoState.uploadedImages.length === 0) {
+                    showError('video', '请上传至少一张图片');
+                    return;
+                }
+                if (!prompt) {
+                    prompt = 'Animate this image naturally';
+                }
+                // 收集图片数据
+                videoState.uploadedImages.forEach(img => {
+                    imageDataArray.push(img.data);
+                });
+            }
+
+            const model = document.getElementById('videoModel').value;
+            const aspectRatio = document.getElementById('videoAspectRatio').value;
+            const duration = document.getElementById('videoDuration').value;
+
+            // 显示状态卡片
+            hideError('video');
+            document.getElementById('videoPlaceholder').style.display = 'none';
+            document.getElementById('videoStatusCard').style.display = 'block';
+            document.getElementById('videoContainer').style.display = 'none';
+            document.getElementById('videoDownloadBtn').style.display = 'none';
+            document.getElementById('videoGenerateBtn').disabled = true;
+            document.getElementById('videoStatus').textContent = '正在创建任务...';
+
+            updateVideoStatus('pending');
+
+            try {
+                const requestBody = {
+                    model: model,
+                    prompt: prompt,
+                    aspect_ratio: aspectRatio,
+                    duration: parseInt(duration)
+                };
+
+                // 如果有图片，添加到请求
+                if (imageDataArray.length > 0) {
+                    requestBody.image = imageDataArray[0]; // 主要使用第一张图片
+                    if (imageDataArray.length > 1) {
+                        requestBody.images = imageDataArray;
+                    }
+                }
+
+                const response = await fetch('https://api.x.ai/v1/video/generations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error?.message || data.message || `HTTP ${response.status}`);
+                }
+
+                videoState.taskId = data.id;
+                const createTime = new Date().toLocaleString();
+
+                document.getElementById('videoTaskIdDisplay').textContent = data.id;
+                document.getElementById('videoTaskTime').textContent = createTime;
+                document.getElementById('videoTaskPrompt').textContent = prompt.substring(0, 50) + (prompt.length > 50 ? '...' : '');
+                document.getElementById('videoTaskDetail').textContent = '任务已提交';
+                document.getElementById('videoStatus').textContent = '任务已创建';
+
+                // 保存到历史
+                saveToHistory({
+                    id: data.id,
+                    type: 'video',
+                    prompt: prompt,
+                    mode: videoState.mode,
+                    model: model,
+                    aspectRatio: aspectRatio,
+                    duration: duration,
+                    time: new Date().toISOString(),
+                    status: 'pending',
+                    hasImages: imageDataArray.length > 0
+                });
+
+                showToast('🎬 任务创建成功，开始监控进度', 'success');
+                startVideoPolling(apiKey);
+
+            } catch (error) {
+                showError('video', `创建任务失败: ${error.message}`);
+                document.getElementById('videoGenerateBtn').disabled = false;
+                updateVideoStatus('failed');
+            }
+        }
+
+        function startVideoPolling(apiKey) {
+            if (videoState.pollingInterval) {
+                clearInterval(videoState.pollingInterval);
+            }
+
+            const poll = async () => {
+                try {
+                    const response = await fetch(
+                        `https://api.x.ai/v1/video/generations/${videoState.taskId}`,
+                        {
+                            method: 'GET',
+                            headers: {
+                                'Authorization': `Bearer ${apiKey}`
+                            }
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.error?.message || data.message);
+                    }
+
+                    const status = data.state || data.status || 'processing';
+                    const progress = data.progress || 0;
+
+                    document.getElementById('videoTaskDetail').textContent = status;
+                    updateVideoStatus(status, progress);
+
+                    // 更新历史状态
+                    updateHistoryStatus(videoState.taskId, status);
+
+                    if (status === 'completed' || status === 'succeeded') {
+                        clearInterval(videoState.pollingInterval);
+                        videoState.pollingInterval = null;
+                        handleVideoComplete(data);
+                    } else if (status === 'failed' || status === 'error') {
+                        clearInterval(videoState.pollingInterval);
+                        videoState.pollingInterval = null;
+                        showError('video', `视频生成失败: ${data.error || '未知错误'}`);
+                        document.getElementById('videoGenerateBtn').disabled = false;
+                        updateHistoryStatus(videoState.taskId, 'failed');
+                    }
+
+                } catch (error) {
+                    console.error('查询状态失败:', error);
+                    document.getElementById('videoTaskDetail').textContent = '查询中...';
+                }
+            };
+
+            poll();
+            videoState.pollingInterval = setInterval(poll, 5000);
+        }
+
+        function updateVideoStatus(status, progress = null) {
+            const normalizedStatus = status === 'succeeded' ? 'completed' : status;
+            const statusInfo = statusMap[normalizedStatus] || statusMap['processing'];
+            const badge = document.getElementById('videoStatusBadge');
+            const progressFill = document.getElementById('videoProgressFill');
+            const progressText = document.getElementById('videoProgressText');
+
+            badge.className = `status-badge ${statusInfo.class}`;
+            badge.textContent = statusInfo.text;
+
+            const finalProgress = progress !== null ? progress : statusInfo.progress;
+            progressFill.style.width = `${finalProgress}%`;
+            progressText.textContent = normalizedStatus === 'completed' ? '完成！' : `${Math.round(finalProgress)}%`;
+        }
+
+        function handleVideoComplete(data) {
+            // 尝试从不同字段获取视频URL
+            videoState.videoUrl = data.video_url || data.url || data.output?.url || 
+                                  (data.outputs && data.outputs[0]?.url);
+
+            if (videoState.videoUrl) {
+                document.getElementById('videoPlayer').src = videoState.videoUrl;
+                document.getElementById('videoContainer').style.display = 'block';
+                document.getElementById('videoDownloadBtn').style.display = 'block';
+                showToast('🎬 视频生成完成！', 'success');
+
+                // 更新历史
+                updateHistoryStatus(videoState.taskId, 'completed', {
+                    videoUrl: videoState.videoUrl
+                });
+            } else {
+                showToast('视频生成完成，但未获取到URL', 'info');
+            }
+
+            document.getElementById('videoGenerateBtn').disabled = false;
+            document.getElementById('videoStatus').textContent = '完成';
+        }
+
+        function reQueryVideoTask(taskId) {
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                showToast('请先配置 API Key', 'error');
+                return;
+            }
+
+            // 切换到视频工作区
+            switchWorkspace('video');
+
+            videoState.taskId = taskId;
+            document.getElementById('videoPlaceholder').style.display = 'none';
+            document.getElementById('videoStatusCard').style.display = 'block';
+            document.getElementById('videoContainer').style.display = 'none';
+            document.getElementById('videoDownloadBtn').style.display = 'none';
+            document.getElementById('videoTaskIdDisplay').textContent = taskId;
+            document.getElementById('videoTaskPrompt').textContent = '从历史记录加载';
+            document.getElementById('videoTaskTime').textContent = '-';
+            document.getElementById('videoTaskDetail').textContent = '正在查询...';
+            
+            updateVideoStatus('pending');
+            startVideoPolling(apiKey);
+
+            showToast('🔄 正在重新查询任务状态', 'info');
+        }
+
+        async function downloadVideo() {
+            if (!videoState.videoUrl) {
+                showToast('没有可下载的视频', 'error');
+                return;
+            }
+            await downloadVideoFile(videoState.videoUrl, `grok_video_${Date.now()}.mp4`);
+        }
+
+        // =====================================================================
+        // 通用工具函数
+        // =====================================================================
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function showError(module, message) {
+            const errorEl = document.getElementById(`${module}Error`);
+            if (errorEl) {
+                errorEl.textContent = '❌ ' + message;
+                errorEl.classList.add('show');
+            }
+            showToast(message, 'error');
+        }
+
+        function hideError(module) {
+            const errorEl = document.getElementById(`${module}Error`);
+            if (errorEl) {
+                errorEl.classList.remove('show');
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function downloadImageFile(dataUrl, filename) {
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function openInNewTab(dataUrl) {
+            const win = window.open();
+            if (win) {
+                win.document.write(`
+                    <html>
+                    <head><title>图像预览</title></head>
+                    <body style="margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;background:#1a1a2e;">
+                        <img src="${dataUrl}" style="max-width:100%;max-height:100vh;">
+                    </body>
+                    </html>
+                `);
+            }
+        }
+
+        async function downloadVideoFile(url, filename) {
+            showToast('⬇️ 开始下载...', 'info');
+            try {
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(blobUrl);
+                showToast('✅ 下载完成！', 'success');
+            } catch (error) {
+                window.open(url, '_blank');
+                showToast('已在新窗口打开视频', 'info');
+            }
+        }
+    </script>
+</body>
+</html>
